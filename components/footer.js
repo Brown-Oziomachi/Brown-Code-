@@ -49,14 +49,6 @@ export default function Footer() {
         },
     ];
 
-    const bottom = [
-        { label: "About Us", href: "/bc/about" },
-        { label: "Advertise With Us", href: "/advertise" },
-        { label: "Contact", href: "/bc/contact" },
-        { label: "Jobs", href: "/jobs" },
-        { label: "Newsletter", href: "/newsletter" },
-    ];
-
     const socials = [
         { name: "LinkedIn", href: "https://www.linkedin.com/in/brownoziomachi72a5a3229", icon: <Linkedin size={18} /> },
         { name: "GitHub", href: "https://github.com/Brown-Oziomachi", icon: <Github size={18} /> },
@@ -204,12 +196,7 @@ export default function Footer() {
                             ))}
                         </div>
                     </div>
-
-                    <nav className="ft-base" aria-label="Footer">
-                        {bottom.map((l) => (
-                            <Link key={l.label} href={l.href}>{l.label}</Link>
-                        ))}
-                    </nav>
+                    
                     <p className="ft-copy">
                         &copy; {year} <strong>Sir-AD Blog</strong> / Sir Brown AD &middot; Abuja, Nigeria
                     </p>

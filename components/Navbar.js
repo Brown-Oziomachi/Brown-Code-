@@ -529,27 +529,39 @@ export default function Navbar() {
           .nb-m-brand__word { font-family: var(--nb-head); font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -0.02em; color: var(--nb-ink); }
           .nb-m-brand__word b { display: inline-block; line-height: 1; font-weight: 800; color: #fff; background: var(--nb-navy); padding: 2px 6px; border-radius: 4px; margin-right: 3px; }
 
-          .nb-right { gap: 18px; }
-          .nb-icon { display: inline-flex; color: var(--nb-ink); background: none; border: none; padding: 0; cursor: pointer; }
-          .nb-burger { border: none; width: auto; height: auto; padding: 4px; color: var(--nb-ink); }
+                 .nb-right { gap: 10px; }
+          .nb-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 42px; height: 42px; padding: 0; cursor: pointer;
+            color: var(--nb-ink); background: transparent;
+            border: 1px solid var(--nb-line-2); border-radius: 6px;
+            transition: background 0.15s, border-color 0.15s;
+          }
+          .nb-icon:hover { background: var(--nb-hover); border-color: var(--nb-blue); }
+          .nb-burger {
+            width: 42px; height: 42px; padding: 0; color: var(--nb-ink);
+            border: 1px solid var(--nb-line-2); border-radius: 6px;
+            transition: background 0.15s, border-color 0.15s;
+          }
+          .nb-burger:hover { background: var(--nb-hover); border-color: var(--nb-blue); }
         }
      `}</style>
 
             {/* ── Bar ── */}
             <header className={`nb-root${isScrolled ? " nb-root--scrolled" : ""}`}>
                 <InstallBanner />
-                <div className="nb-strip" aria-hidden="true">
+                {/* <div className="nb-strip" aria-hidden="true">
                     <span className="nb-strip__a">SIR-AD</span>
                     <span className="nb-strip__bar" />
                     <span className="nb-strip__b">Blog</span>
-                </div>
+                </div> */}
                 <div className="nb-inner">
                     <Link href="/" className="nb-brand nb-brand--desk" onClick={closeAll}>
                         Sir-AD<em>Blog</em>
                     </Link>
                     <Link href="/" className="nb-m-brand" onClick={closeAll}>
                         <span className="nb-m-brand__word"><b>SIR-AD</b>BLOG</span>
-                        <span className="nb-m-brand__cap">Fraud awareness and web security</span>
+                        <span className="nb-m-brand__cap">Fraud awareness and web application security</span>
                     </Link>
 
                     <nav className="nb-links" aria-label="Main">
@@ -634,14 +646,14 @@ export default function Navbar() {
                             aria-label="Search articles"
                             onClick={() => { setIsDrawerOpen(false); setOpenMenu(null); setIsSearchOpen(true); }}
                         >
-                            <Search size={24} />
+                            <Search size={19} />
                         </button>
                         <button
                             className="nb-burger"
                             aria-label="Open menu"
                             onClick={() => { setIsDrawerOpen(true); setOpenMenu(null); }}
                         >
-                            <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" aria-hidden="true">
+                            <svg width="20" height="16" viewBox="0 0 26 22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" aria-hidden="true">
                                 <path d="M2 3h22M8 11h16M2 19h22" />
                             </svg>
                         </button>

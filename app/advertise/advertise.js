@@ -152,150 +152,141 @@ export default function AdvertiseClient() {
     return (
         <>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Serif:wght@400;500&family=Inter:wght@400;500;600&display=swap');
 
                 .ad-page {
-                    --paper: #ffffff; --paper-2: #f6f5f0; --card: #ffffff;
-                    --ink: #111111; --ink-2: #3f3f3f; --ink-3: #6f6f6f;
-                    --rule: #e4e2da; --rule-dark: #111111;
-                    --accent: #e8ff47; --accent-dark: #d4e63c; --on-accent: #0a0a0b;
+                    --bg: #ffffff; --bg-2: #f4f7fa; --card: #ffffff; --line: #dde3ea; --line-2: #b9c4cf;
+                    --hover: #eef3f7; --tint: #e6f4fc;
+                    --ink: #0f1720; --ink-2: #46505c; --ink-3: #6b7682;
+                    --blue: #0a84c6; --navy: #0a3d62; --navy-2: #0d5183; --on-blue: #04121c; --sky: #8fd4f7;
                     --green: #15803d; --amber: #b45309;
-                    --serif: 'Playfair Display', Georgia, serif;
+                    --head: 'Archivo', 'Inter', system-ui, sans-serif;
+                    --serif: 'Noto Serif', Georgia, serif;
                     --sans: 'Inter', system-ui, sans-serif;
-                    --mono: 'JetBrains Mono', 'Fira Code', monospace;
-                    background: var(--paper); color: var(--ink); font-family: var(--sans); min-height: 100vh;
+                    background: var(--bg); color: var(--ink-2); font-family: var(--sans); min-height: 100vh;
                 }
                 .ad-page *, .ad-page *::before, .ad-page *::after { box-sizing: border-box; }
-                .ad-page h1, .ad-page h2, .ad-page h3, .ad-page p { margin: 0; }
+                .ad-page h1, .ad-page h2, .ad-page h3, .ad-page p, .ad-page ul { margin: 0; padding: 0; }
                 :where(.ad-page a) { color: inherit; text-decoration: none; }
-                .ad-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-                .ad-section { padding-top: 88px; }
-
-                /* Nav */
-                .ad-nav { position: sticky; top: 0; z-index: 1000; background: rgba(255,255,255,0.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--rule); }
-                .ad-nav__inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-                .ad-nav__brand { font-family: var(--serif); font-weight: 800; font-size: 21px; letter-spacing: -0.01em; }
-                .ad-nav__brand em { font-style: normal; background: var(--accent); padding: 0 3px; }
-                .ad-nav__links { display: flex; align-items: center; gap: 4px; }
-                .ad-nav__link { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding: 8px 12px; transition: color 0.15s; }
-                .ad-nav__link:hover { color: var(--ink); }
-                @media (max-width: 640px) { .ad-nav__hide { display: none; } }
+                .ad-wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+                .ad-section { padding-top: 96px; }
 
                 /* Buttons */
-                .ad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; padding: 13px 20px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.15s; }
-                .ad-btn:hover { background: var(--ink); color: #fff; transform: translateY(-1px); }
-                .ad-btn--solid { background: var(--accent); border-color: var(--ink); color: var(--on-accent); font-weight: 600; }
-                .ad-btn--solid:hover { background: var(--ink); color: var(--accent); }
-                .ad-btn--dark { background: var(--ink); color: #fff; }
-                .ad-btn--dark:hover { background: var(--accent); color: var(--on-accent); }
-                .ad-btn--lg { padding: 16px 26px; font-size: 12px; }
+                .ad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 14px 22px; border: 1px solid var(--line-2); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+                .ad-btn:hover { background: var(--hover); border-color: var(--blue); }
+                .ad-btn--solid { background: var(--navy); border-color: var(--navy); color: #fff; }
+                .ad-btn--solid:hover { background: var(--navy-2); border-color: var(--navy-2); }
+                .ad-btn--blue { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+                .ad-btn--blue:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+                .ad-btn--lg { padding: 16px 26px; }
                 .ad-btn--block { width: 100%; }
 
                 /* Section heads */
-                .ad-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
-                .ad-kicker b { background: var(--accent); color: var(--on-accent); padding: 2px 7px; font-weight: 500; }
-                .ad-h2 { font-family: var(--serif); font-weight: 800; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.01em; }
-                .ad-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; border-top: 3px solid var(--rule-dark); margin-bottom: 30px; }
-                .ad-head__note { font-size: 14px; line-height: 1.6; color: var(--ink-2); max-width: 400px; }
+                .ad-kicker { font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+                .ad-h2 { font-family: var(--head); font-weight: 800; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); text-transform: uppercase; }
+                .ad-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+                .ad-head__note { font-family: var(--serif); font-size: 15px; line-height: 1.7; color: var(--ink-2); max-width: 380px; }
 
                 /* Hero */
-                .ad-hero { padding: 64px 0 56px; border-bottom: 1px solid var(--rule); }
+                .ad-hero { padding: 72px 0 0; }
                 .ad-hero__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 56px; align-items: center; }
                 @media (max-width: 900px) { .ad-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; } .ad-hero { padding-top: 40px; } }
-                .ad-hero__title { margin-top: 4px; font-family: var(--serif); font-weight: 800; font-size: clamp(36px, 5.6vw, 64px); line-height: 1.05; letter-spacing: -0.015em; }
-                .ad-hero__title em { font-style: italic; background: linear-gradient(transparent 62%, var(--accent) 62%); }
-                .ad-hero__dek { margin-top: 22px; max-width: 560px; font-size: clamp(15px, 1.6vw, 18px); line-height: 1.7; font-weight: 300; color: var(--ink-2); border-left: 3px solid var(--accent); padding-left: 18px; }
-                .ad-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-                .ad-hero__note { margin-top: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+                .ad-hero__title { font-family: var(--head); font-weight: 800; font-size: clamp(38px, 6.4vw, 78px); line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+                .ad-hero__title span { color: var(--blue); }
+                .ad-hero__dek { margin-top: 24px; max-width: 580px; font-family: var(--serif); font-size: clamp(16px, 1.7vw, 19px); line-height: 1.8; color: var(--ink-2); }
+                .ad-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+                .ad-hero__note { margin-top: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--head); font-size: 13px; font-weight: 500; color: var(--ink-3); }
+                .ad-hero__note svg { color: var(--blue); }
 
-                .ad-proof { background: var(--paper-2); border: 1.5px solid var(--ink); box-shadow: 8px 8px 0 var(--accent); padding: 26px; }
-                .ad-proof__label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
-                .ad-stat { padding: 14px 0; border-top: 1px solid var(--rule); }
+                .ad-proof { background: var(--navy); border-radius: 10px; padding: 28px; }
+                .ad-proof__label { font-family: var(--head); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky); margin-bottom: 16px; }
+                .ad-stat { padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.15); }
                 .ad-stat:first-of-type { border-top: none; padding-top: 0; }
-                .ad-stat__value { font-family: var(--serif); font-weight: 800; font-size: 40px; line-height: 1; }
-                .ad-stat__label { margin-top: 5px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+                .ad-stat__value { font-family: var(--head); font-weight: 800; font-size: 44px; line-height: 1; color: #fff; }
+                .ad-stat__label { margin-top: 6px; font-family: var(--head); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sky); line-height: 1.5; }
 
                 /* Engines */
-                .ad-engines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+                .ad-engines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
                 @media (max-width: 800px) { .ad-engines { grid-template-columns: 1fr; } }
-                .ad-engine { background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+                .ad-engine { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.2s; }
+                .ad-engine:hover { border-color: var(--blue); }
                 .ad-engine__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-                .ad-engine__name { font-family: var(--serif); font-weight: 800; font-size: 24px; }
-                .ad-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+                .ad-engine__name { font-family: var(--head); font-weight: 700; font-size: 26px; color: var(--ink); }
+                .ad-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--head); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
                 .ad-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
                 .ad-status--live { color: var(--green); }
                 .ad-status--wait { color: var(--amber); }
-                .ad-engine__desc { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
-                .ad-engine__detail { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+                .ad-engine__desc { font-family: var(--serif); font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
+                .ad-engine__detail { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--head); font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
 
                 /* Steps */
-                .ad-steps { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule-dark); }
+                .ad-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
                 @media (max-width: 960px) { .ad-steps { grid-template-columns: 1fr 1fr; } }
                 @media (max-width: 560px) { .ad-steps { grid-template-columns: 1fr; } }
-                .ad-step { padding: 24px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-                .ad-step__n { font-family: var(--serif); font-weight: 800; font-size: 34px; line-height: 1; background: linear-gradient(transparent 60%, var(--accent) 60%); display: inline-block; }
-                .ad-step__title { margin: 14px 0 6px; font-family: var(--serif); font-weight: 800; font-size: 19px; line-height: 1.25; }
-                .ad-step__body { font-size: 13px; line-height: 1.65; color: var(--ink-3); }
+                .ad-step { border-top: 1px solid var(--line); padding-top: 18px; }
+                .ad-step__n { font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; background: var(--navy); color: #fff; display: inline-block; padding: 4px 11px; border-radius: 4px; margin-bottom: 14px; }
+                .ad-step__title { font-family: var(--head); font-weight: 700; font-size: 20px; line-height: 1.25; color: var(--ink); margin-bottom: 8px; }
+                .ad-step__body { font-family: var(--serif); font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
 
                 /* Benefits */
-                .ad-benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+                .ad-benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
                 @media (max-width: 700px) { .ad-benefits { grid-template-columns: 1fr; } }
-                .ad-benefit { display: flex; gap: 16px; padding: 24px; background: var(--paper-2); border: 1px solid var(--rule); }
-                .ad-benefit__icon { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); border: 1.5px solid var(--ink); }
-                .ad-benefit__title { font-family: var(--serif); font-weight: 800; font-size: 19px; line-height: 1.25; margin-bottom: 6px; }
-                .ad-benefit__desc { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+                .ad-benefit { display: flex; gap: 16px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+                .ad-benefit__icon { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--navy); color: var(--sky); border-radius: 8px; }
+                .ad-benefit__title { font-family: var(--head); font-weight: 700; font-size: 19px; line-height: 1.25; color: var(--ink); margin-bottom: 6px; }
+                .ad-benefit__desc { font-family: var(--serif); font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
 
                 /* Pricing */
                 .ad-packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
                 @media (max-width: 920px) { .ad-packages { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; } }
-                .ad-pkg { position: relative; display: flex; flex-direction: column; gap: 18px; background: var(--card); border: 1px solid var(--rule-dark); padding: 28px 24px; transition: transform 0.2s, box-shadow 0.2s; }
-                .ad-pkg:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--ink); }
-                .ad-pkg--accent { border-width: 2px; box-shadow: 6px 6px 0 var(--accent); }
-                .ad-pkg--accent:hover { box-shadow: 8px 8px 0 var(--accent); }
-                .ad-pkg__tag { align-self: flex-start; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--ink); padding: 4px 9px; }
-                .ad-pkg--accent .ad-pkg__tag { background: var(--accent); }
-                .ad-pkg__name { font-family: var(--serif); font-weight: 800; font-size: 24px; }
-                .ad-pkg__price { font-family: var(--serif); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
-                .ad-pkg__price span { font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--ink-3); margin-left: 4px; }
-                .ad-pkg__days { margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
-                .ad-pkg__list { list-style: none; padding: 18px 0 0; margin: 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 11px; flex: 1; }
-                .ad-pkg__list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
-                .ad-pkg__list svg { color: var(--ink); background: var(--accent); padding: 2px; width: 17px; height: 17px; flex-shrink: 0; margin-top: 2px; }
+                .ad-pkg { position: relative; display: flex; flex-direction: column; gap: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 28px 24px; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+                .ad-pkg:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,32,0.08); }
+                .ad-pkg--accent { border: 2px solid var(--blue); }
+                .ad-pkg__tag { align-self: flex-start; font-family: var(--head); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky); background: var(--navy); padding: 4px 10px; border-radius: 4px; }
+                .ad-pkg--accent .ad-pkg__tag { background: var(--blue); color: var(--on-blue); }
+                .ad-pkg__name { font-family: var(--head); font-weight: 700; font-size: 24px; color: var(--ink); }
+                .ad-pkg__price { font-family: var(--head); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+                .ad-pkg__price span { font-family: var(--head); font-weight: 500; font-size: 13px; letter-spacing: 0; color: var(--ink-3); margin-left: 4px; }
+                .ad-pkg__days { margin-top: 8px; font-family: var(--head); font-size: 12px; font-weight: 500; color: var(--ink-3); }
+                .ad-pkg__list { list-style: none; padding: 18px 0 0; margin: 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; flex: 1; }
+                .ad-pkg__list li { display: flex; gap: 10px; align-items: flex-start; font-family: var(--serif); font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+                .ad-pkg__list svg { color: #fff; background: var(--blue); border-radius: 50%; padding: 3px; width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; }
                 .ad-pkg__actions { display: flex; flex-direction: column; gap: 10px; }
                 .ad-pkg__alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-                .ad-pkg__alt .ad-btn { padding: 11px 10px; font-size: 11px; }
-                .ad-pricing-note { margin-top: 22px; text-align: center; font-size: 13px; color: var(--ink-3); }
+                .ad-pkg__alt .ad-btn { padding: 11px 10px; font-size: 12px; }
+                .ad-pricing-note { margin-top: 24px; text-align: center; font-family: var(--serif); font-size: 14px; color: var(--ink-3); }
 
                 /* FAQ */
-                .ad-faq { border-top: 1px solid var(--rule-dark); }
-                .ad-faq details { border-bottom: 1px solid var(--rule); }
-                .ad-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; font-family: var(--serif); font-weight: 800; font-size: 19px; line-height: 1.3; }
+                .ad-faq { border-top: 1px solid var(--line); }
+                .ad-faq details { border-bottom: 1px solid var(--line); }
+                .ad-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; font-family: var(--head); font-weight: 600; font-size: 19px; line-height: 1.3; color: var(--ink); }
                 .ad-faq summary::-webkit-details-marker { display: none; }
-                .ad-faq summary::after { content: '+'; font-family: var(--mono); font-size: 22px; font-weight: 400; flex-shrink: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--rule-dark); transition: background 0.15s; }
-                .ad-faq details[open] summary::after { content: '–'; background: var(--accent); }
-                .ad-faq p { padding: 0 48px 22px 0; font-size: 14.5px; line-height: 1.75; color: var(--ink-2); max-width: 720px; }
+                .ad-faq summary:hover { color: var(--blue); }
+                .ad-faq summary::after { content: '+'; font-family: var(--head); font-size: 22px; font-weight: 500; flex-shrink: 0; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); border-radius: 6px; color: var(--ink); transition: background 0.15s; }
+                .ad-faq details[open] summary::after { content: '–'; background: var(--navy); border-color: var(--navy); color: #fff; }
+                .ad-faq p { padding: 0 48px 22px 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.85; color: var(--ink-2); max-width: 720px; }
 
                 /* Contact */
-                .ad-contact { margin: 96px 0 0; background: var(--ink); color: #f4f1ea; padding: 48px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 40px; align-items: center; border-top: 5px solid var(--accent); }
-                @media (max-width: 800px) { .ad-contact { grid-template-columns: minmax(0, 1fr); padding: 32px 22px; gap: 28px; } }
-                .ad-contact__kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-                .ad-contact__title { font-family: var(--serif); font-weight: 800; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.12; }
-                .ad-contact__sub { margin-top: 12px; font-size: 14.5px; line-height: 1.7; color: #bdb8ae; max-width: 460px; }
+                .ad-contact { margin: 104px 0 0; background: var(--navy); border-radius: 10px; padding: 56px 52px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 48px; align-items: center; }
+                @media (max-width: 800px) { .ad-contact { grid-template-columns: minmax(0, 1fr); padding: 36px 22px; gap: 28px; } }
+                .ad-contact__kicker { font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky); margin-bottom: 12px; }
+                .ad-contact__title { font-family: var(--head); font-weight: 800; font-size: clamp(26px, 3.8vw, 40px); line-height: 1.1; color: #fff; text-transform: uppercase; }
+                .ad-contact__sub { margin-top: 16px; font-family: var(--serif); font-size: 16px; line-height: 1.8; color: #cfe3f1; max-width: 460px; }
                 .ad-contact__actions { display: flex; flex-direction: column; gap: 12px; }
-                .ad-contact .ad-btn { border-color: #f4f1ea; color: #f4f1ea; width: 100%; }
-                .ad-contact .ad-btn:hover { background: #f4f1ea; color: var(--ink); }
-                .ad-contact .ad-btn--solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-                .ad-contact .ad-btn--solid:hover { background: #fff; border-color: #fff; color: var(--ink); }
+                .ad-contact .ad-btn { border-color: rgba(255,255,255,0.5); color: #fff; width: 100%; }
+                .ad-contact .ad-btn:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
+                .ad-contact .ad-btn--blue { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+                .ad-contact .ad-btn--blue:hover { background: #fff; border-color: #fff; color: var(--navy); }
 
                 .ad-backrow { padding: 32px 0 8px; }
 
                 @media (max-width: 640px) {
-                    .ad-wrap, .ad-nav__inner { padding-left: 18px; padding-right: 18px; }
-                    .ad-section { padding-top: 64px; }
+                    .ad-wrap { padding-left: 18px; padding-right: 18px; }
+                    .ad-section { padding-top: 72px; }
                     .ad-hero__actions .ad-btn { flex: 1 1 100%; }
                 }
 
-                .ad-page :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+                .ad-page :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
                 @media (prefers-reduced-motion: reduce) { .ad-page * { transition: none !important; } }
             `}</style>
 
@@ -305,9 +296,9 @@ export default function AdvertiseClient() {
                     <section className="ad-hero">
                         <div className="ad-wrap ad-hero__grid">
                             <div>
-                                <div className="ad-kicker"><b>Sponsored content</b></div>
+                                <div className="ad-kicker">Sponsored content</div>
                                 <h1 className="ad-hero__title">
-                                    Get your brand found on <em>Google, Bing and Yandex.</em>
+                                    Get your brand found on <span>Google, Bing and Yandex.</span>
                                 </h1>
                                 <p className="ad-hero__dek">
                                     We write and publish a sponsored article about your business on an indexed domain. It
@@ -327,7 +318,7 @@ export default function AdvertiseClient() {
                                     </a>
                                 </div>
                                 <p className="ad-hero__note">
-                                    <Check size={13} /> You write nothing <span>·</span> Fixed prices <span>·</span> Renew any time
+                                    <Check size={14} /> You write nothing <span>·</span> Fixed prices <span>·</span> Renew any time
                                 </p>
                             </div>
 
@@ -454,7 +445,7 @@ export default function AdvertiseClient() {
                                                 href={pkg.flutterwaveLink}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className={`ad-btn ad-btn--block ${pkg.accent ? "ad-btn--solid" : "ad-btn--dark"}`}
+                                                className={`ad-btn ad-btn--block ${pkg.accent ? "ad-btn--blue" : "ad-btn--solid"}`}
                                             >
                                                 Pay with Flutterwave <ArrowUpRight size={13} />
                                             </a>
@@ -520,7 +511,7 @@ export default function AdvertiseClient() {
                                     href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hi, I'm interested in advertising on brown.dev.")}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="ad-btn ad-btn--solid ad-btn--lg"
+                                    className="ad-btn ad-btn--blue ad-btn--lg"
                                 >
                                     <MessageCircle size={14} /> Chat on WhatsApp
                                 </a>
