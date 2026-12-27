@@ -2211,4 +2211,10 @@ export const articlesMeta = {
             "Sir Brown AD",
         ],
     },
+    "january-job-scams-nigeria-fake-offers-task-scams": {
+        category: "security",
+        metaTitle: "Fake Job Offers in Nigeria: 2027 Scam Guide | Sir Brown AD",
+        metaDescription: "Spot fake job offers and task scams in Nigeria before you pay or share your BVN. Use this 60-second test and copy-and-send reply.",
+        keywords: ["fake job offers Nigeria", "job scams Nigeria 2027", "task scam WhatsApp Nigeria", "fake recruitment Nigeria", "how to verify a job offer", "Telegram job scam", "Sir Brown AD"],
+    },
 };

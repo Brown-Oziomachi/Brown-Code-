@@ -7,7 +7,7 @@ import {
     MapPin, ShieldAlert, ShieldCheck, AlertTriangle, BookOpen, Banknote, Briefcase, UserX,
     CreditCard, Heart, Code2, Lock, Eye, MessageCircle, Layers, Newspaper, Phone,
 } from "lucide-react";
-import Testimonials from "@/components/Testimonials";
+// import Testimonials from "@/components/Testimonials";
 import FirebaseChat from "@/components/FirebaseChat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/footer";
@@ -22,6 +22,26 @@ const CALL_URL = "https://cal.com/sir-brown";
 const EMAIL = "browncemmanuel@gmail.com";
 const FRAUDRADAR_URL = "https://fraudradarng.vercel.app/reports";
 const XSS_LESSON = "/blog/dom-and-xss-beginners-guide-web-security";
+
+const POLICE_URL = "https://nccc.npf.gov.ng/ereport/signin";
+const EFCC_URL = "https://www.efcc.gov.ng/channels-of-reporting-complaints-2";
+
+/* Illustrated examples only: invented senders, links and amounts */
+const SHOTS = {
+    phishing: { from: "YourBank Alert", lines: ["Your account will be blocked today.", "Verify your BVN now to stop it:", "yourbank-verify.example"], bad: 2, flag: "Rush, threat and a strange link" },
+    invest: { from: "Wealth Growth Club", lines: ["Double your money in 7 days!", "100% guaranteed. No risk at all.", "Bring 3 friends and earn a bonus."], bad: 1, flag: "Guaranteed profit does not exist" },
+    job: { from: "HR Recruitment", lines: ["Congratulations, you are hired!", "Pay ₦25,000 training fee today", "or your slot goes to another person."], bad: 1, flag: "Paying to get a job" },
+    otp: { from: "Customer Care", lines: ["We want to reverse a wrong debit.", "Send us the 6-digit code", "you just received on your phone."], bad: 1, flag: "Nobody genuine needs your OTP" },
+    alert: { from: "Online Buyer", lines: ["I have paid. See the alert.", "CREDIT: ₦85,000.00", "Please release the goods now."], bad: 1, flag: "A message is not money in your account" },
+    romance: { from: "New Friend", lines: ["I miss you so much, my dear.", "My card is blocked abroad.", "Can you send ₦150,000 tonight?"], bad: 2, flag: "Feelings first, then money" },
+};
+
+const checks = [
+    { n: "1", title: "Pause", body: "Urgency is the scammer's tool. A genuine request can wait ten minutes." },
+    { n: "2", title: "Call back", body: "Use a number you find yourself, such as the one on the back of your bank card." },
+    { n: "3", title: "Match the name", body: "Before any transfer, confirm the account name matches the person or business you mean to pay." },
+    { n: "4", title: "Protect your codes", body: "Keep your OTP, PIN and password to yourself, whoever is asking." },
+];
 
 const pillars = [
     "Free to read",
@@ -40,12 +60,12 @@ const FLAGS = [
 ];
 
 const scams = [
-    { icon: <Mail size={18} />, title: "Fake alerts and phishing", body: "Messages and links that look like your bank, courier or employer, built to steal logins and codes.", act: "Open your bank app yourself. Never tap the link." },
-    { icon: <Banknote size={18} />, title: "Investment and Ponzi schemes", body: "Guaranteed returns, referral bonuses and pressure to bring in friends.", act: "No honest investment guarantees profit. Check the licence first." },
-    { icon: <Briefcase size={18} />, title: "Job and visa scams", body: "Fees for interviews, training, equipment or paperwork before any work exists.", act: "A real employer does not charge you to hire you." },
-    { icon: <UserX size={18} />, title: "Impersonation and OTP theft", body: "Someone posing as support, an official or a relative asks you for a code or a transfer.", act: "Hang up and call the official number you find yourself." },
-    { icon: <CreditCard size={18} />, title: "Fake sellers and payment alerts", body: "Buyers pay and nothing arrives, or a fake alert tricks a seller into releasing goods.", act: "Confirm payment inside your own banking app, not a screenshot." },
-    { icon: <Heart size={18} />, title: "Romance and trust scams", body: "A stranger builds affection over weeks, then has an emergency that needs money.", act: "Never send money to someone you have not met in person." },
+    { icon: <Mail size={18} />, shot: "phishing", title: "Fake alerts and phishing", body: "Messages and links that look like your bank, courier or employer, built to steal logins and codes.", act: "Open your bank app yourself. Never tap the link." },
+    { icon: <Banknote size={18} />, shot: "invest", title: "Investment and Ponzi schemes", body: "Guaranteed returns, referral bonuses and pressure to bring in friends.", act: "No honest investment guarantees profit. Check the licence first." },
+    { icon: <Briefcase size={18} />, shot: "job", title: "Job and visa scams", body: "Fees for interviews, training, equipment or paperwork before any work exists.", act: "A real employer does not charge you to hire you." },
+    { icon: <UserX size={18} />, shot: "otp", title: "Impersonation and OTP theft", body: "Someone posing as support, an official or a relative asks you for a code or a transfer.", act: "Hang up and call the official number you find yourself." },
+    { icon: <CreditCard size={18} />, shot: "alert", title: "Fake sellers and payment alerts", body: "Buyers pay and nothing arrives, or a fake alert tricks a seller into releasing goods.", act: "Confirm payment inside your own banking app, not a screenshot." },
+    { icon: <Heart size={18} />, shot: "romance", title: "Romance and trust scams", body: "A stranger builds affection over weeks, then has an emergency that needs money.", act: "Never send money to someone you have not met in person." },
 ];
 
 const webTopics = [
@@ -86,6 +106,29 @@ const WhatsAppIcon = ({ size = 16 }) => (
         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
     </svg>
 );
+
+function ScamShot({ kind }) {
+    const shot = SHOTS[kind];
+    return (
+        <svg className="pf-shot" viewBox="0 0 360 250" role="img" aria-label={`Illustrated scam example. ${shot.flag}.`}>
+            <rect width="360" height="250" fill="#eef3f7" />
+            <rect x="24" y="18" width="312" height="214" rx="14" fill="#ffffff" stroke="#b9c4cf" />
+            <path d="M24 32a14 14 0 0 1 14-14h284a14 14 0 0 1 14 14v32H24z" fill="#0a3d62" />
+            <circle cx="48" cy="41" r="12" fill="#8fd4f7" />
+            <text x="68" y="46" fontSize="13" fontWeight="700" fill="#ffffff">{shot.from}</text>
+            <rect x="244" y="31" width="80" height="20" rx="4" fill="#b42318" />
+            <text x="284" y="45" fontSize="10" fontWeight="700" fill="#ffffff" textAnchor="middle">EXAMPLE</text>
+            {shot.lines.map((line, i) => (
+                <g key={line}>
+                    <rect x="40" y={76 + i * 38} width="280" height="30" rx="8" fill={i === shot.bad ? "#fdecea" : "#f4f7fa"} stroke={i === shot.bad ? "#ef5b45" : "#dde3ea"} />
+                    <text x="52" y={95 + i * 38} fontSize="12.5" fontWeight={i === shot.bad ? 700 : 500} fill="#0f1720">{line}</text>
+                </g>
+            ))}
+            <path d="M52 195l8 14H44z" fill="#b42318" />
+            <text x="68" y="208" fontSize="12" fontWeight="700" fill="#b42318">{shot.flag}</text>
+        </svg>
+    );
+}
 
 function SectionHead({ kicker, title, note, id }) {
     return (
@@ -158,7 +201,6 @@ export default function PortfolioClients() {
     const [isChatOpen, setIsChatOpen] = useState(false);
 
     const hasArticles = Array.isArray(latestArticles) && latestArticles.length > 0;
-    const newest = hasArticles ? latestArticles[0] : null;
     const featured = hasArticles ? latestArticles[0] : null;
     const sideList = hasArticles ? latestArticles.slice(1, 4) : [];
 
@@ -180,7 +222,7 @@ export default function PortfolioClients() {
                     min-height: 100vh; overflow-x: hidden;
                 }
                 .pf-page *, .pf-page *::before, .pf-page *::after { box-sizing: border-box; }
-                .pf-page h1, .pf-page h2, .pf-page h3, .pf-page p, .pf-page ul { margin: 0; }
+                :where(.pf-page h1, .pf-page h2, .pf-page h3, .pf-page p, .pf-page ul) { margin: 0; }
                 :where(.pf-page a) { color: inherit; text-decoration: none; }
                 .pf-wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
                 .pf-section { padding: 88px 0 0; }
@@ -202,26 +244,26 @@ export default function PortfolioClients() {
                 .pf-head__note { font-family: var(--serif); font-size: 15px; line-height: 1.7; color: var(--ink-2); max-width: 420px; }
 
                 /* Alert ribbon */
-                .pf-ribbon { margin-top: 95px; background: var(--navy); border-bottom: 1px solid var(--line); }
+                .pf-ribbon { margin-top: 95px; background: #b42318; border-bottom: 1px solid var(--line); }
                 @media (max-width: 640px) { .pf-ribbon { margin-top: 76px; } }
                 .pf-ribbon__inner { max-width: 1240px; margin: 0 auto; padding: 10px 28px; display: flex; align-items: center; gap: 14px; min-height: 44px; }
-                .pf-ribbon__tag { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; font-family: var(--head); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; background: var(--blue); color: var(--on-blue); padding: 5px 10px; border-radius: 4px; }
-                .pf-ribbon__text { font-family: var(--head); font-weight: 600; font-size: 14px; color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                .pf-ribbon__tag { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; font-family: var(--head); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; background: #ffffff; color: #b42318; padding: 5px 10px; border-radius: 4px; }
+                .pf-ribbon__text { font-family: var(--head); font-weight: 600; font-size: 14px; color: #fff; min-width: 0; line-height: 1.35; }
                 .pf-ribbon__text:hover { text-decoration: underline; text-underline-offset: 3px; }
-                .pf-ribbon__more { margin-left: auto; flex-shrink: 0; font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;  color: var(--navy); display: inline-flex; align-items: center; gap: 5px; }
+                .pf-ribbon__more { margin-left: auto; flex-shrink: 0; font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;  color: #ffffff; display: inline-flex; align-items: center; gap: 5px; }
                 @media (max-width: 640px) { .pf-ribbon__more { display: none; } .pf-ribbon__inner { padding: 10px 18px; } }
 
                 /* Hero */
                 .pf-hero { padding: 64px 0 72px; border-bottom: 1px solid var(--line); }
                 .pf-hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 64px; align-items: start; }
                 @media (max-width: 960px) { .pf-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 44px; } .pf-hero { padding-top: 40px; } }
-                .pf-avail { display: inline-flex; align-items: center; gap: 10px; font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8fd4f7; border: 1px solid var(--line); background: var(--bg-2); padding: 8px 14px; border-radius: 4px; margin-bottom: 24px; }
+                .pf-avail { display: inline-flex; align-items: center; gap: 10px; font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #b42318; border: 1px solid #ef5b45; background: var(--danger-bg); padding: 8px 14px; border-radius: 4px; margin-bottom: 24px; }
                 .pf-ping { position: relative; width: 8px; height: 8px; flex-shrink: 0; }
-                .pf-ping__ring { position: absolute; inset: 0; border-radius: 50%; background: var(--blue); opacity: 0.5; animation: pf-ping 1.8s ease-out infinite; }
-                .pf-ping__dot { position: absolute; inset: 1px; border-radius: 50%; background: var(--blue); }
+                .pf-ping__ring { position: absolute; inset: 0; border-radius: 50%; background: var(--alert); opacity: 0.5; animation: pf-ping 1.8s ease-out infinite; }
+                .pf-ping__dot { position: absolute; inset: 1px; border-radius: 50%; background: var(--alert); }
                 @keyframes pf-ping { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(2.8); opacity: 0; } }
                 .pf-hero__title { font-family: var(--head); font-weight: 800; font-size: clamp(38px, 5.8vw, 68px); line-height: 1.03; letter-spacing: -0.02em; color: var(--ink); }
-                .pf-hero__title em { font-style: normal; color: var(--blue); }
+                .pf-hero__title em { font-style: normal; color: #b42318; }
                 .pf-hero__dek { margin-top: 24px; max-width: 560px; font-family: var(--serif); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.8; color: var(--ink-2); }
                 .pf-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
                 .pf-hero__note { margin-top: 18px; font-family: var(--head); font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -235,7 +277,7 @@ export default function PortfolioClients() {
                 .pf-check__count { font-family: var(--head); font-size: 12px; color: var(--ink-3); }
                 .pf-check__lead { margin: 16px 0 14px; font-family: var(--head); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--ink); }
                 .pf-check__list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-                .pf-check__item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; font-family: var(--head); font-weight: 500; font-size: 14px; line-height: 1.4; color: var(--ink-2); background: #232326; border: 1px solid transparent; border-radius: 6px; padding: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+                .pf-check__item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; font-family: var(--head); font-weight: 500; font-size: 14px; line-height: 1.4; color: var(--ink-2); background: var(--bg-2); border: 1px solid transparent; border-radius: 6px; padding: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
                 .pf-check__item:hover { border-color: var(--blue); }
                 .pf-check__item.is-on { background: var(--tint); border-color: var(--blue); color: var(--ink); }
                 .pf-check__box { width: 19px; height: 19px; flex-shrink: 0; border: 1.5px solid var(--ink-3); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--on-blue); }
@@ -375,6 +417,26 @@ export default function PortfolioClients() {
                 .pf-social { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.12); border-radius: 50%; color: #fff; transition: background 0.15s; }
                 .pf-social:hover { background: var(--blue); color: var(--on-blue); }
 
+                /* Warning elements */
+                .pf-hazard { height: 8px; background: repeating-linear-gradient(135deg, var(--warn) 0 14px, #0f1720 14px 28px); }
+                .pf-btn--danger { background: #b42318; border-color: #b42318; color: #fff; }
+                .pf-btn--danger:hover { background: #8f1c13; border-color: #8f1c13; }
+                .pf-shot { display: block; width: 100%; height: auto; font-family: var(--sans); }
+                .pf-figure { margin: 0; border: 1px solid var(--line); border-top: 3px solid var(--alert); border-radius: 8px; overflow: hidden; }
+                .pf-figure figcaption { padding: 12px 16px; font-family: var(--serif); font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+                .pf-card--warn { overflow: hidden; }
+                .pf-card--warn .pf-shot { width: calc(100% + 52px); max-width: none; margin: -26px -26px 6px; }
+                .pf-section--gap { margin-top: 88px; border-top: 1px solid var(--line); }
+                .pf-checkgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+                @media (max-width: 900px) { .pf-checkgrid { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+                .pf-checks { list-style: none; padding: 0; margin: 28px 0 0; }
+                .pf-checks li { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+                .pf-checks li > span { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--navy); color: #fff; font-family: var(--head); font-weight: 800; }
+                .pf-checks strong { display: block; font-family: var(--head); font-size: 17px; color: var(--ink); margin-bottom: 2px; }
+                .pf-checks p { font-family: var(--serif); font-size: 14.5px; line-height: 1.7; }
+                .pf-official { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+                @media (max-width: 700px) { .pf-official { grid-template-columns: 1fr; } }
+
                 @media (max-width: 640px) {
                     .pf-wrap { padding: 0 18px; }
                     .pf-section { padding-top: 64px; }
@@ -387,18 +449,17 @@ export default function PortfolioClients() {
             <div className="pf-page">
                 <Navbar />
 
-                {newest && (
-                    <div className="pf-ribbon">
-                        <div className="pf-ribbon__inner">
-                            <span className="pf-ribbon__tag"><AlertTriangle size={12} /> Latest</span>
-                            <Link href={`/blog/${newest.slug}`} className="pf-ribbon__text">{newest.title}</Link>
-                            <Link href="/blog" className="pf-ribbon__more">All alerts <ArrowRight size={11} /></Link>
-                        </div>
+                <div className="pf-ribbon">
+                    <div className="pf-ribbon__inner">
+                        <span className="pf-ribbon__tag"><AlertTriangle size={12} /> Warning</span>
+                        <p className="pf-ribbon__text">Never share your OTP, PIN or password with anyone.</p>
+                        <a href="#report" className="pf-ribbon__more">Already scammed? <ArrowRight size={11} /></a>
                     </div>
-                )}
+                </div>
+                <div className="pf-hazard" aria-hidden="true" />
 
                 {/* HERO */}
-                <section id="home" className="pf-hero" style={!newest ? { paddingTop: 132 } : undefined}>
+                <section id="home" className="pf-hero">
                     <div className="pf-wrap pf-hero__grid">
                         <div>
                             <div className="pf-avail">
@@ -406,40 +467,88 @@ export default function PortfolioClients() {
                                     <span className="pf-ping__ring" />
                                     <span className="pf-ping__dot" />
                                 </span>
-                                Fraud awareness and web security
+                                Scam warning
                             </div>
                             <h1 className="pf-hero__title">
-                                Know the scam <em>before</em> it knows you.
+                                Stop. Check <em>before</em> you send money.
                             </h1>
                             <p className="pf-hero__dek">
-                                Plain-language lessons on how fraud works and how web applications get attacked, so you
-                                can protect your money, your customers and your code. From Abuja, for readers across
-                                Nigeria and Africa.
+                                Fake alerts, fake jobs and fake &quot;customer care&quot; calls are built to make you act fast.
+                                Learn the warning signs, check what you received and know where to report it.
                             </p>
                             <div className="pf-hero__actions">
-                                <Link href="/blog" className="pf-btn pf-btn--solid pf-btn--lg">
-                                    Start learning <ArrowRight size={14} />
-                                </Link>
-                                <a href={FRAUDRADAR_URL} target="_blank" rel="noopener noreferrer" className="pf-btn pf-btn--lg">
-                                    <ShieldAlert size={14} /> Check or report a scam
+                                <a href="#check" className="pf-btn pf-btn--solid pf-btn--lg">
+                                    <ShieldAlert size={14} /> Check my situation
+                                </a>
+                                <a href="#report" className="pf-btn pf-btn--danger pf-btn--lg">
+                                    <AlertTriangle size={14} /> I have been scammed
                                 </a>
                             </div>
                             <p className="pf-hero__note">
-                                <Check /> Free to read <span>·</span> No sign-up <span>·</span> Alerts on WhatsApp
+                                <Check /> Free to read <span>·</span> No sign-up <span>·</span> Independent, not a government agency
                             </p>
+                        </div>
+                        <figure className="pf-figure">
+                            <ScamShot kind="phishing" />
+                            <figcaption>An illustration of a phishing message. The sender and link are invented.</figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                {/* CHECK */}
+                <section id="check" className="pf-section">
+                    <div className="pf-wrap pf-checkgrid">
+                        <div>
+                            <div className="pf-kicker">Before you pay</div>
+                            <h2 className="pf-h2">Four checks that protect your money</h2>
+                            <ol className="pf-checks">
+                                {checks.map((c) => (
+                                    <li key={c.n}>
+                                        <span>{c.n}</span>
+                                        <div><strong>{c.title}</strong><p>{c.body}</p></div>
+                                    </li>
+                                ))}
+                            </ol>
                         </div>
                         <ScamChecker />
                     </div>
                 </section>
 
                 {/* PILLARS */}
-                <div className="pf-trust">
+                <div className="pf-trust pf-section--gap">
                     <div className="pf-wrap pf-trust__list">
                         {pillars.map((p) => (
                             <span key={p} className="pf-trust__item"><Check /> {p}</span>
                         ))}
                     </div>
                 </div>
+
+                {/* SCAMS */}
+                <section id="scams" className="pf-section">
+                    <div className="pf-wrap">
+                        <SectionHead
+                            kicker="Fraud awareness"
+                            title="Six scams to recognise on sight"
+                            note="Scammers change the story, not the trick. Learn the pattern and you can spot new versions."
+                        />
+                        <div className="pf-grid3">
+                            {scams.map((s) => (
+                                <article key={s.title} className="pf-card pf-card--warn">
+                                    <ScamShot kind={s.shot} />
+                                    <div className="pf-card__icon">{s.icon}</div>
+                                    <h3 className="pf-card__title">{s.title}</h3>
+                                    <p className="pf-card__body">{s.body}</p>
+                                    <p className="pf-card__act"><b>What to do</b>{s.act}</p>
+                                </article>
+                            ))}
+                        </div>
+                        <div className="pf-more">
+                            <Link href="/blog/topic/security" className="pf-btn pf-btn--solid">
+                                Learn how each one works <ArrowRight size={13} />
+                            </Link>
+                        </div>
+                    </div>
+                </section>
 
                 {/* LATEST */}
                 {hasArticles && (
@@ -496,32 +605,6 @@ export default function PortfolioClients() {
                     </section>
                 )}
 
-                {/* SCAMS */}
-                <section className="pf-section">
-                    <div className="pf-wrap">
-                        <SectionHead
-                            kicker="Fraud awareness"
-                            title="Six scams to recognise on sight"
-                            note="Scammers change the story, not the trick. Learn the pattern and you can spot new versions."
-                        />
-                        <div className="pf-grid3">
-                            {scams.map((s) => (
-                                <article key={s.title} className="pf-card">
-                                    <div className="pf-card__icon">{s.icon}</div>
-                                    <h3 className="pf-card__title">{s.title}</h3>
-                                    <p className="pf-card__body">{s.body}</p>
-                                    <p className="pf-card__act"><b>What to do</b>{s.act}</p>
-                                </article>
-                            ))}
-                        </div>
-                        <div className="pf-more">
-                            <Link href="/blog/topic/security" className="pf-btn pf-btn--solid">
-                                Learn how each one works <ArrowRight size={13} />
-                            </Link>
-                        </div>
-                    </div>
-                </section>
-
                 {/* WEB SECURITY */}
                 <section className="pf-section">
                     <div className="pf-wrap">
@@ -576,6 +659,18 @@ export default function PortfolioClients() {
                                     </div>
                                 ))}
                             </div>
+                        </div>
+                        <div className="pf-official">
+                            <a href={POLICE_URL} target="_blank" rel="noopener noreferrer" className="pf-plat">
+                                <span className="pf-plat__kind">Official channel</span>
+                                <span className="pf-plat__name">Police cybercrime portal <ArrowUpRight size={20} /></span>
+                                <span className="pf-plat__body">Report to the Nigeria Police Force National Cybercrime Centre.</span>
+                            </a>
+                            <a href={EFCC_URL} target="_blank" rel="noopener noreferrer" className="pf-plat">
+                                <span className="pf-plat__kind">Official channel</span>
+                                <span className="pf-plat__name">EFCC complaints <ArrowUpRight size={20} /></span>
+                                <span className="pf-plat__body">See the ways to report financial crime, including the Eagle Eye app.</span>
+                            </a>
                         </div>
                     </div>
                 </section>
@@ -657,10 +752,10 @@ export default function PortfolioClients() {
                         </div>
                     </div>
                 </section>
-
+{/* 
                 <div className="pf-section">
                     <Testimonials />
-                </div>
+                </div> */}
 
                 {/* WHATSAPP BAND */}
                 <section className="pf-section">

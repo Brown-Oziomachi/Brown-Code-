@@ -51,7 +51,7 @@ export default function NotFound() {
                 }}
             >
                 This page doesn&apos;t exist — but you&apos;ve landed on{" "}
-                <strong style={{ color: "#fff" }}>Sir Brown AD&apos;s</strong> blog.
+                <strong style={{ color: "#fff" }}>Sir-AD&apos;s</strong> blog.
             </p>
 
             <p
