@@ -33,7 +33,7 @@ const blogTopics = [
         .map((c) => ({ slug: c.key, label: c.label, href: `/blog/topic/${c.key}` })),
 ];
 
-const anchorItems = ["home", "about", "projects", "testimonials", "contact"];
+const anchorItems = ["home", "about", "projects",  "contact"];
 const linkItems = ["blog", "gallery", "tech-news"];
 const navItems = [...anchorItems, ...linkItems];
 
@@ -41,7 +41,6 @@ const ITEM_ICONS = {
     home: <Home size={20} />,
     about: <User size={20} />,
     projects: <FolderKanban size={20} />,
-    testimonials: <Quote size={20} />,
     contact: <Mail size={20} />,
     blog: <BookOpen size={20} />,
     gallery: <ImageIcon size={20} />,
@@ -561,7 +560,7 @@ export default function Navbar() {
                     </Link>
                     <Link href="/" className="nb-m-brand" onClick={closeAll}>
                         <span className="nb-m-brand__word"><b>SIR-AD</b>BLOG</span>
-                        <span className="nb-m-brand__cap">Fraud awareness and web application security</span>
+                        <span className="nb-m-brand__cap">Fraud awareness and web security</span>
                     </Link>
 
                     <nav className="nb-links" aria-label="Main">

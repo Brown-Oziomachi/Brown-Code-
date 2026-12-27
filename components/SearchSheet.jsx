@@ -2,67 +2,96 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import { Search, X, ArrowUpRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, X, ArrowUpRight, CornerDownLeft } from "lucide-react";
 import { sortedArticles } from "@/app/data/article";
-import { CATEGORIES } from "@/lib/blogCategories";
+import { CATEGORY_LABELS, getCategoryKey } from "@/lib/blogCategories";
 
 /* ── Helpers ──────────────────────────────────────────── */
 
-// URL of a single article
 const articleHref = (a) => `/blog/${a.slug}`;
 
-const categoryLabel = (key) =>
-  CATEGORIES.find((c) => c.key === key)?.label || key || "";
+const categoryLabel = (key) => CATEGORY_LABELS[key] || key || "";
 
 const fmtDate = (d) => {
   if (!d) return "";
   const date = new Date(d);
   if (isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Marks every searched word inside a title
+function Highlight({ text, words }) {
+  if (!words.length) return text;
+  const parts = text.split(new RegExp(`(${words.map(escapeRegExp).join("|")})`, "gi"));
+  // split() with a capture group puts the matches at the odd positions
+  return parts.map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+}
 
 /* ── Component ────────────────────────────────────────── */
 
 export default function SearchSheet({ open, onClose }) {
-  const [mounted, setMounted] = useState(false); // in the DOM
-  const [show, setShow] = useState(false); // slid up
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  const [show, setShow] = useState(false);
   const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState("all");
+  const [active, setActive] = useState(0);
   const inputRef = useRef(null);
+  const listRef = useRef(null);
 
-  // Already newest first
-  const sorted = sortedArticles;
+  // Only topics that have at least one article
+  const topics = useMemo(
+    () => [...new Set(sortedArticles.map(getCategoryKey))].filter((k) => CATEGORY_LABELS[k]),
+    [],
+  );
 
-  const q = query.trim().toLowerCase();
-  const results = useMemo(() => {
-    if (!q) return sorted.slice(0, 3);
-    return sorted
-      .filter((a) =>
-        [
-          a.title,
+  const words = useMemo(() => query.toLowerCase().split(/\s+/).filter(Boolean), [query]);
+
+  // Every word must appear (in any order). Title matches rank first.
+  const matches = useMemo(() => {
+    const pool =
+      topic === "all" ? sortedArticles : sortedArticles.filter((a) => getCategoryKey(a) === topic);
+    if (!words.length) return pool;
+    return pool
+      .map((a) => {
+        const title = (a.title || "").toLowerCase();
+        const rest = [
           a.description,
           a.excerpt,
           a.preview,
-          categoryLabel(a.category),
+          categoryLabel(getCategoryKey(a)),
           a.slug.replace(/-/g, " "),
         ]
           .filter(Boolean)
           .join(" ")
-          .toLowerCase()
-          .includes(q),
-      )
-      .slice(0, 6);
-  }, [q, sorted]);
+          .toLowerCase();
+        const found = words.every((w) => title.includes(w) || rest.includes(w));
+        const score = words.filter((w) => title.includes(w)).length;
+        return { a, found, score };
+      })
+      .filter((r) => r.found)
+      .sort((x, y) => y.score - x.score)
+      .map((r) => r.a);
+  }, [words, topic]);
 
-  // Mount, then slide up. On close: slide down, then unmount.
+  const results = matches.slice(0, words.length || topic !== "all" ? 12 : 6);
+
+  useEffect(() => setActive(0), [query, topic]);
+
+  // Keep the selected result in view
+  useEffect(() => {
+    listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  // Fade in; on close fade out, then unmount and reset
   useEffect(() => {
     if (open) {
       setMounted(true);
       const raf = requestAnimationFrame(() => setShow(true));
-      const focus = setTimeout(() => inputRef.current?.focus(), 280);
+      const focus = setTimeout(() => inputRef.current?.focus(), 200);
       return () => {
         cancelAnimationFrame(raf);
         clearTimeout(focus);
@@ -72,21 +101,18 @@ export default function SearchSheet({ open, onClose }) {
     const t = setTimeout(() => {
       setMounted(false);
       setQuery("");
-    }, 260);
+      setTopic("all");
+    }, 220);
     return () => clearTimeout(t);
   }, [open]);
 
-  // Escape closes
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
+    const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  // Lock body scroll while open
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -96,187 +122,201 @@ export default function SearchSheet({ open, onClose }) {
     };
   }, [open]);
 
+  // Arrow keys move through results, Enter opens the selected one
+  const onInputKey = (e) => {
+    if (!results.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((i) => (i + 1) % results.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => (i - 1 + results.length) % results.length);
+    } else if (e.key === "Enter" && results[active]) {
+      e.preventDefault();
+      onClose();
+      router.push(articleHref(results[active]));
+    }
+  };
+
   if (!mounted) return null;
+
+  const searching = words.length > 0;
+  const heading = searching
+    ? `${matches.length} result${matches.length === 1 ? "" : "s"}`
+    : topic === "all"
+      ? "Recent articles"
+      : categoryLabel(topic);
 
   return (
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Serif:wght@400;500&family=Inter:wght@400;500;600&display=swap');
 
-        .ss-overlay {
-          position: fixed; inset: 0; z-index: 1100; background: rgba(10,61,98,0.45);
-          opacity: 0; transition: opacity 0.25s ease;
-        }
-        .ss-overlay--show { opacity: 1; }
-        .ss-sheet {
-          --line: #dde3ea; --line-2: #b9c4cf; --hover: #eef3f7; --bg-2: #f4f7fa;
+        .ss-root {
+          --line: #dde3ea; --line-2: #b9c4cf; --hover: #eef3f7; --bg-2: #f4f7fa; --tint: #e6f4fc;
           --ink: #0f1720; --ink-2: #46505c; --ink-3: #6b7682;
-          --blue: #0a84c6; --navy: #0a3d62; --navy-2: #0d5183;
+          --blue: #0a84c6; --navy: #0a3d62; --sky: #8fd4f7;
           --head: 'Archivo', 'Inter', system-ui, sans-serif;
-          --sans: 'Inter', system-ui, sans-serif;
-          position: fixed; left: 0; right: 0; bottom: 0; z-index: 1101;
-          max-width: 640px; margin: 0 auto; max-height: 85dvh;
-          background: #fff; border: 1px solid var(--line); border-bottom: none;
-          border-top: 4px solid var(--blue); border-radius: 12px 12px 0 0;
-          box-shadow: 0 -8px 40px rgba(10,61,98,0.22);
-          display: flex; flex-direction: column;
-          transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.16,1,0.3,1);
-          font-family: var(--sans);
+          --serif: 'Noto Serif', Georgia, serif;
+          position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column;
+          background: #fff; font-family: 'Inter', system-ui, sans-serif;
+          opacity: 0; transform: translateY(-12px); transition: opacity 0.2s ease, transform 0.2s ease;
         }
-        .ss-sheet--show { transform: translateY(0); }
-        .ss-sheet *, .ss-sheet *::before, .ss-sheet *::after { box-sizing: border-box; }
+        .ss-root--show { opacity: 1; transform: translateY(0); }
+        .ss-root *, .ss-root *::before, .ss-root *::after { box-sizing: border-box; }
+        .ss-wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 18px; }
 
-        .ss-handle { width: 40px; height: 4px; background: var(--line-2); border-radius: 2px; margin: 10px auto 4px; flex-shrink: 0; }
+        /* Navy header with the search line */
+        .ss-head { background: var(--navy); padding: 16px 0 24px; flex-shrink: 0; }
+        .ss-headrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .ss-title { font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky); }
+        .ss-close { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.4); border-radius: 6px; background: transparent; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .ss-close:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
+        .ss-field { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid rgba(255,255,255,0.35); padding-bottom: 10px; color: var(--sky); }
+        .ss-field:focus-within { border-bottom-color: var(--sky); }
+        .ss-root .ss-input { flex: 1; min-width: 0; border: none; outline: none; box-shadow: none; background: transparent; padding: 0; font-family: var(--head); font-weight: 700; font-size: clamp(22px, 4.5vw, 34px); color: #fff; }
+        .ss-input::placeholder { color: rgba(255,255,255,0.5); }
+        .ss-input::-webkit-search-cancel-button { display: none; }
+        .ss-clear { background: none; border: none; cursor: pointer; color: #fff; display: inline-flex; padding: 4px; }
 
-        .ss-top { display: flex; align-items: center; gap: 10px; padding: 10px 16px 14px; flex-shrink: 0; }
-        .ss-field {
-          flex: 1; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px;
-          border: 1px solid var(--line-2); border-radius: 6px; background: #fff; color: var(--ink-3);
-          transition: border-color 0.15s, box-shadow 0.15s;
-        }
-        .ss-field:hover { border-color: var(--ink-3); }
-        .ss-field:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10,132,198,0.15); color: var(--blue); }
-        .ss-input {
-          flex: 1; min-width: 0; border: none; outline: none; background: transparent;
-          font-family: var(--sans); font-size: 16px; color: var(--ink);
-        }
-        .ss-input::placeholder { color: #98a2ad; }
-        .ss-clear { background: none; border: none; cursor: pointer; color: var(--ink-3); display: inline-flex; padding: 2px; }
-        .ss-clear:hover { color: var(--ink); }
-        .ss-close {
-          width: 48px; height: 48px; flex-shrink: 0; border: 1px solid var(--navy); border-radius: 6px;
-          background: var(--navy); color: #fff; cursor: pointer;
-          display: inline-flex; align-items: center; justify-content: center;
-          transition: background 0.15s, border-color 0.15s;
-        }
-        .ss-close:hover { background: var(--navy-2); border-color: var(--navy-2); }
+        /* Topic filters */
+        .ss-topics { flex-shrink: 0; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+        .ss-topics .ss-wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; scrollbar-width: none; }
+        .ss-chip { flex-shrink: 0; font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; padding: 9px 14px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; color: var(--ink-2); cursor: pointer; }
+        .ss-chip:hover { border-color: var(--blue); }
+        .ss-chip.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-        .ss-body { overflow-y: auto; padding: 0 16px 20px; }
-        .ss-label {
-          font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
-          text-transform: uppercase; color: var(--blue); padding: 6px 0 12px;
-          border-bottom: 1px solid var(--line);
-        }
-        .ss-item {
-          display: block; text-decoration: none; padding: 16px 0; border-bottom: 1px solid var(--line);
-          color: var(--ink);
-        }
-        .ss-item:last-of-type { border-bottom: none; }
-        .ss-item__meta {
-          display: flex; align-items: center; gap: 10px; margin-bottom: 7px;
-          font-family: var(--head); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
-        }
-        .ss-item__tag { background: var(--navy); color: #8fd4f7; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
-        .ss-item__date { color: var(--ink-3); font-weight: 500; }
-        .ss-item__title {
-          display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-          font-family: var(--head); font-weight: 600; font-size: 18px; line-height: 1.3; color: var(--ink);
-        }
-        .ss-item__title svg { flex-shrink: 0; margin-top: 3px; color: var(--blue); }
-        .ss-item:hover .ss-item__title, .ss-item:focus-visible .ss-item__title { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-        .ss-empty { padding: 28px 0; text-align: center; color: var(--ink-3); font-family: 'Noto Serif', Georgia, serif; font-size: 14.5px; line-height: 1.7; }
-        .ss-all {
-          display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 12px 18px;
-          font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.03em;
-          text-transform: uppercase; color: #fff; text-decoration: none; background: var(--navy);
-          border: 1px solid var(--navy); border-radius: 6px; transition: background 0.15s, border-color 0.15s;
-        }
-        .ss-all:hover { background: var(--navy-2); border-color: var(--navy-2); }
-        .ss-sheet :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-        @media (prefers-reduced-motion: reduce) { .ss-overlay, .ss-sheet { transition: none; } }
+        /* Results */
+        .ss-body { flex: 1; overflow-y: auto; padding: 18px 0 32px; }
+        .ss-label { font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; }
+        .ss-root .ss-item { display: flex; align-items: center; gap: 14px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); }
+        .ss-root .ss-item[data-active="true"] { border-color: var(--blue); background: var(--tint); }
+        .ss-thumb { width: 76px; height: 64px; flex-shrink: 0; border-radius: 6px; overflow: hidden; background: var(--hover); }
+        .ss-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ss-text { flex: 1; min-width: 0; }
+        .ss-meta { display: block; font-family: var(--head); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+        .ss-meta b { color: var(--blue); }
+        .ss-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--head); font-weight: 600; font-size: 16.5px; line-height: 1.3; }
+        .ss-name mark { background: #ffe8a3; color: inherit; border-radius: 2px; }
+        .ss-go { flex-shrink: 0; color: var(--blue); }
+        .ss-empty { padding: 36px 0; text-align: center; font-family: var(--serif); font-size: 15px; line-height: 1.7; color: var(--ink-3); }
+        .ss-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+        .ss-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+        .ss-root .ss-all { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 6px; background: var(--navy); color: #fff; font-family: var(--head); font-size: 12px; font-weight: 600; text-transform: uppercase; text-decoration: none; }
+        .ss-root :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+        .ss-root .ss-input:focus-visible { outline: none; }
+        @media (hover: none) { .ss-hint { visibility: hidden; } }
+        @media (prefers-reduced-motion: reduce) { .ss-root { transition: none; } }
       `}</style>
 
       <div
-        className={`ss-overlay${show ? " ss-overlay--show" : ""}`}
-        onClick={onClose}
-      />
-      <div
-        className={`ss-sheet${show ? " ss-sheet--show" : ""}`}
+        className={`ss-root${show ? " ss-root--show" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label="Search articles"
       >
-        <div className="ss-handle" />
-
-        {/* Search field at the top */}
-        <div className="ss-top">
-          <label className="ss-field">
-            <Search size={18} />
-            <input
-              ref={inputRef}
-              className="ss-input"
-              type="search"
-              placeholder="Search articles"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              autoComplete="off"
-              enterKeyHint="search"
-            />
-            {query && (
-              <button
-                type="button"
-                className="ss-clear"
-                aria-label="Clear search"
-                onClick={() => {
-                  setQuery("");
-                  inputRef.current?.focus();
-                }}
-              >
-                <X size={16} />
+        <div className="ss-head">
+          <div className="ss-wrap">
+            <div className="ss-headrow">
+              <span className="ss-title">Search the blog</span>
+              <button type="button" className="ss-close" aria-label="Close search" onClick={onClose}>
+                <X size={20} />
               </button>
-            )}
-          </label>
-          <button
-            type="button"
-            className="ss-close"
-            aria-label="Close search"
-            onClick={onClose}
-          >
-            <X size={20} />
-          </button>
+            </div>
+            <div className="ss-field">
+              <Search size={24} />
+              <input
+                ref={inputRef}
+                className="ss-input"
+                type="search"
+                aria-label="Search articles"
+                placeholder="Type a word or two"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={onInputKey}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="ss-clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Recent articles / results */}
-        <div className="ss-body">
-          <div className="ss-label">
-            {q ? `Results (${results.length})` : "Recent articles"}
-          </div>
-
-          {results.length === 0 ? (
-            <p className="ss-empty">
-              No articles match &ldquo;{query.trim()}&rdquo;.
-            </p>
-          ) : (
-            results.map((a) => (
-              <Link
-                key={a.slug || a.title}
-                href={articleHref(a)}
-                className="ss-item"
-                onClick={onClose}
+        <div className="ss-topics">
+          <div className="ss-wrap">
+            {["all", ...topics].map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={`ss-chip${topic === key ? " is-on" : ""}`}
+                aria-pressed={topic === key}
+                onClick={() => setTopic(key)}
               >
-                <div className="ss-item__meta">
-                  {a.category && (
-                    <span className="ss-item__tag">
-                      {categoryLabel(a.category)}
-                    </span>
-                  )}
-                  {fmtDate(a.datePublished) && (
-                    <span className="ss-item__date">
-                      {fmtDate(a.datePublished)}
-                    </span>
-                  )}
-                </div>
-                <div className="ss-item__title">
-                  <span>{a.title}</span>
-                  <ArrowUpRight size={16} />
-                </div>
-              </Link>
-            ))
-          )}
+                {key === "all" ? "All" : categoryLabel(key)}
+              </button>
+            ))}
+          </div>
+        </div>
 
-          <Link href="/blog" className="ss-all" onClick={onClose}>
-            Browse all posts <ArrowUpRight size={13} />
-          </Link>
+        <div className="ss-body" ref={listRef}>
+          <div className="ss-wrap">
+            <div className="ss-label" aria-live="polite">{heading}</div>
+
+            {results.length === 0 ? (
+              <p className="ss-empty">
+                No articles match &ldquo;{query.trim()}&rdquo;. Try fewer words or another topic.
+              </p>
+            ) : (
+              results.map((a, i) => (
+                <Link
+                  key={a.slug}
+                  href={articleHref(a)}
+                  className="ss-item"
+                  data-active={i === active}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  onClick={onClose}
+                >
+                  <span className="ss-thumb">
+                    {a.image && (
+                      <img src={a.image} alt="" loading="lazy" onError={(e) => (e.target.style.display = "none")} />
+                    )}
+                  </span>
+                  <span className="ss-text">
+                    <span className="ss-meta">
+                      <b>{categoryLabel(getCategoryKey(a))}</b>
+                      {fmtDate(a.datePublished) && ` · ${fmtDate(a.datePublished)}`}
+                    </span>
+                    <span className="ss-name">
+                      <Highlight text={a.title} words={words} />
+                    </span>
+                  </span>
+                  <ArrowUpRight size={18} className="ss-go" />
+                </Link>
+              ))
+            )}
+
+            <div className="ss-foot">
+              <span className="ss-hint">
+                Use the arrow keys, then press <CornerDownLeft size={13} /> Enter
+              </span>
+              <Link href="/blog" className="ss-all" onClick={onClose}>
+                View all blogs <ArrowUpRight size={13} />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </>
